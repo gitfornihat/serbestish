@@ -1,0 +1,240 @@
+<!DOCTYPE html>
+<html lang="az">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NoSQL E-Commerce Practical Lab</title>
+  <style>
+    :root{
+      --bg:#08111f; --panel:#0f1e33; --panel2:#122842; --text:#edf6ff; --muted:#a9bdd2;
+      --accent:#27d3b6; --accent2:#7cc7ff; --warn:#ffd166; --danger:#ff7b7b; --line:#27435f;
+      --code:#07101c; --ok:#8affc1;
+    }
+    *{box-sizing:border-box}
+    html{scroll-behavior:smooth}
+    body{margin:0; font-family:Inter,Segoe UI,Arial,sans-serif; background:radial-gradient(circle at top left,#14355e 0,#08111f 36%,#050914 100%); color:var(--text); line-height:1.55;}
+    .hero{padding:54px 7vw 42px; position:relative; overflow:hidden; border-bottom:1px solid var(--line)}
+    .hero:after{content:""; position:absolute; right:-120px; top:-120px; width:360px; height:360px; border-radius:50%; background:linear-gradient(135deg,var(--accent),var(--accent2)); opacity:.14; filter:blur(2px)}
+    .badge{display:inline-flex; gap:8px; align-items:center; padding:7px 12px; border:1px solid rgba(39,211,182,.45); color:var(--accent); border-radius:999px; background:rgba(39,211,182,.08); font-weight:700; font-size:13px; letter-spacing:.3px}
+    h1{font-size:clamp(34px,5vw,58px); margin:18px 0 12px; line-height:1.04; max-width:950px}
+    .lead{font-size:19px; color:var(--muted); max-width:950px; margin:0}
+    .nav{position:sticky; top:0; z-index:5; display:flex; gap:10px; overflow-x:auto; padding:12px 7vw; background:rgba(8,17,31,.92); backdrop-filter:blur(10px); border-bottom:1px solid var(--line)}
+    .nav a{white-space:nowrap; color:var(--text); text-decoration:none; padding:9px 13px; border-radius:999px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.08); font-size:14px}
+    .nav a:hover{background:rgba(39,211,182,.12); border-color:rgba(39,211,182,.4)}
+    main{padding:32px 7vw 70px}
+    section{margin:0 0 26px; padding:24px; background:rgba(15,30,51,.78); border:1px solid rgba(124,199,255,.16); border-radius:24px; box-shadow:0 20px 60px rgba(0,0,0,.18)}
+    section h2{margin:0 0 10px; font-size:28px; letter-spacing:-.02em}
+    section h3{margin:22px 0 8px; font-size:18px; color:var(--accent2)}
+    .grid{display:grid; grid-template-columns:repeat(12,1fr); gap:16px; margin-top:16px}
+    .card{grid-column:span 4; padding:18px; background:linear-gradient(180deg,rgba(255,255,255,.06),rgba(255,255,255,.025)); border:1px solid rgba(255,255,255,.09); border-radius:18px}
+    .card.large{grid-column:span 6}.card.full{grid-column:1/-1}.card.small{grid-column:span 3}
+    .card b{color:#fff}.muted{color:var(--muted)}
+    .pill{display:inline-block; margin:5px 5px 0 0; padding:5px 9px; border-radius:999px; background:rgba(124,199,255,.12); color:#ccecff; font-size:12px; border:1px solid rgba(124,199,255,.22)}
+    pre{position:relative; margin:12px 0 0; padding:16px 16px 16px; overflow:auto; background:var(--code); border:1px solid rgba(124,199,255,.15); border-radius:16px; color:#d8ecff; font-size:13.2px; line-height:1.48; tab-size:2}
+    code{font-family:"Cascadia Mono",Consolas,Monaco,monospace}
+    .copy{float:right; margin-top:-4px; border:1px solid rgba(39,211,182,.35); background:rgba(39,211,182,.1); color:var(--accent); border-radius:10px; padding:7px 10px; cursor:pointer; font-weight:700}
+    .copy:hover{background:rgba(39,211,182,.18)}
+    table{width:100%; border-collapse:separate; border-spacing:0; margin-top:12px; overflow:hidden; border-radius:14px; border:1px solid var(--line)}
+    th,td{padding:12px 14px; border-bottom:1px solid var(--line); text-align:left; vertical-align:top} th{background:#10243d;color:#dff7ff} tr:last-child td{border-bottom:0}
+    .schema{display:grid; grid-template-columns:repeat(4,1fr); gap:12px; margin-top:14px}
+    .box{padding:14px; min-height:124px; background:#0a1728; border:1px solid rgba(39,211,182,.25); border-radius:16px; position:relative}
+    .box:before{content:""; position:absolute; left:18px; top:-1px; width:42px; height:3px; background:var(--accent); border-radius:2px}
+    .box h4{margin:4px 0 6px; color:var(--accent)} .box ul{margin:8px 0 0 18px; padding:0; color:var(--muted); font-size:13px}
+    .demo{display:grid; grid-template-columns:1fr 1fr; gap:16px; align-items:stretch}
+    .demo input,.demo select{width:100%; padding:11px 12px; border-radius:12px; border:1px solid var(--line); background:#081525; color:var(--text); margin:6px 0 10px}
+    .btn{border:0; background:linear-gradient(135deg,var(--accent),var(--accent2)); color:#05101d; padding:12px 16px; border-radius:14px; font-weight:900; cursor:pointer}
+    .result{background:#07101c; border:1px solid rgba(124,199,255,.16); border-radius:16px; padding:14px; min-height:210px; white-space:pre-wrap; font-family:"Cascadia Mono",Consolas,monospace; color:#d8ecff; font-size:13px}
+    footer{padding:28px 7vw; color:var(--muted); border-top:1px solid var(--line); background:#060b14}
+    @media(max-width:900px){.card,.card.large,.card.small{grid-column:1/-1}.schema{grid-template-columns:1fr}.demo{grid-template-columns:1fr}.hero,main,.nav,footer{padding-left:20px;padding-right:20px}}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <span class="badge">Big Data Technologies · Practical Lab</span>
+    <h1>NoSQL Verilənlər Bazaları üçün E-Commerce Praktika Saytı</h1>
+    <p class="lead">Bu statik praktika səhifəsi təqdimatın praktiki hissəsi üçündür: MongoDB CRUD və aggregation, Cassandra CQL, Redis data structures və e-commerce üçün MongoDB schema dizaynı bir yerdə göstərilir.</p>
+  </header>
+  <nav class="nav">
+    <a href="#overview">Ümumi baxış</a><a href="#mongo">MongoDB CRUD</a><a href="#aggregation">Aggregation</a><a href="#schema">E-commerce Schema</a><a href="#cassandra">Cassandra CQL</a><a href="#redis">Redis</a><a href="#demo">Mini Demo</a>
+  </nav>
+  <main>
+    <section id="overview">
+      <h2>1. Praktikanın məqsədi</h2>
+      <p class="muted">Məqsəd yalnız komanda siyahısı vermək deyil; hər texnologiyanın hansı problemi həll etdiyini e-commerce nümunəsi üzərində göstərməkdir.</p>
+      <div class="grid">
+        <div class="card"><b>MongoDB</b><p class="muted">Məhsul kataloqu, istifadəçi profili, sifariş sənədi və aggregation hesabatları üçün document model.</p><span class="pill">Document Store</span></div>
+        <div class="card"><b>Cassandra</b><p class="muted">Böyük həcmli event/order timeline məlumatlarının horizontal scale ilə saxlanması.</p><span class="pill">Wide-column</span></div>
+        <div class="card"><b>Redis</b><p class="muted">Səbət, session, cache, rate-limit və real-time counter üçün in-memory data structures.</p><span class="pill">Key-Value</span></div>
+      </div>
+    </section>
+
+    <section id="mongo">
+      <h2>2. MongoDB quraşdırma və CRUD əməliyyatları</h2>
+      <p class="muted">Aşağıdakı əmrlər <b>mongosh</b> daxilində icra üçün hazırlanıb. Lokal quraşdırma əvəzinə MongoDB Atlas da istifadə oluna bilər.</p>
+      <div class="grid">
+        <div class="card large"><h3>Database və collection yaratmaq</h3><button class="copy" data-copy="mongo-init">Copy</button><pre id="mongo-init"><code>use ecommerce_lab
+
+// Collection-lar sənəd daxil ediləndə avtomatik yarana bilər
+show dbs
+show collections</code></pre></div>
+        <div class="card large"><h3>CRUD: insert, find, update, delete</h3><button class="copy" data-copy="mongo-crud">Copy</button><pre id="mongo-crud"><code>db.products.insertOne({
+  sku: "IPH-15-BLK-128",
+  name: "iPhone 15",
+  category: "smartphones",
+  price: 1599,
+  stock: 18,
+  tags: ["apple", "5g", "ios"],
+  createdAt: new Date()
+})
+
+db.products.find({ category: "smartphones", stock: { $gt: 0 } })
+
+db.products.updateOne(
+  { sku: "IPH-15-BLK-128" },
+  { $set: { price: 1499 }, $inc: { stock: -1 } }
+)
+
+db.products.deleteOne({ sku: "IPH-15-BLK-128" })</code></pre></div>
+      </div>
+    </section>
+
+    <section id="aggregation">
+      <h2>3. Aggregation pipeline</h2>
+      <p class="muted">Aggregation pipeline sənədləri mərhələ-mərhələ emal edir: filter, unwind, group, sort, project və s. E-commerce üçün satış hesabatları bu yolla hazırlanır.</p>
+      <button class="copy" data-copy="agg-code">Copy</button><pre id="agg-code"><code>db.orders.aggregate([
+  { $match: { status: "PAID" } },
+  { $unwind: "$items" },
+  {
+    $group: {
+      _id: "$items.category",
+      totalRevenue: { $sum: { $multiply: ["$items.price", "$items.quantity"] } },
+      soldUnits: { $sum: "$items.quantity" }
+    }
+  },
+  { $sort: { totalRevenue: -1 } },
+  { $project: { _id: 0, category: "$_id", totalRevenue: 1, soldUnits: 1 } }
+])</code></pre>
+    </section>
+
+    <section id="schema">
+      <h2>4. E-commerce üçün MongoDB schema dizaynı</h2>
+      <p class="muted">MongoDB-də schema dizaynı “query-first” düşünülür: tətbiq ən çox hansı sualları verir? Məhsul siyahısı, məhsul detalları, istifadəçinin sifariş tarixi və satış hesabatları əsas oxuma ssenariləridir.</p>
+      <div class="schema">
+        <div class="box"><h4>products</h4><ul><li>sku, name, price</li><li>category snapshot</li><li>variants, images</li><li>stock</li></ul></div>
+        <div class="box"><h4>customers</h4><ul><li>profile</li><li>addresses</li><li>loyalty level</li><li>preferences</li></ul></div>
+        <div class="box"><h4>orders</h4><ul><li>customer snapshot</li><li>embedded items</li><li>payment, shipping</li><li>status history</li></ul></div>
+        <div class="box"><h4>reviews</h4><ul><li>productId ref</li><li>customerId ref</li><li>rating</li><li>moderation status</li></ul></div>
+      </div>
+      <div class="grid">
+        <div class="card large"><h3>Product sənədi</h3><button class="copy" data-copy="product-json">Copy</button><pre id="product-json"><code>{
+  sku: "SAMS-S24-256",
+  name: "Samsung Galaxy S24",
+  category: { id: "smartphones", title: "Smartphones" },
+  price: 1399,
+  stock: 42,
+  specs: { ram: "8GB", storage: "256GB", color: "Black" },
+  tags: ["android", "5g", "flagship"],
+  images: ["/img/s24-front.png", "/img/s24-back.png"]
+}</code></pre></div>
+        <div class="card large"><h3>Order sənədi</h3><button class="copy" data-copy="order-json">Copy</button><pre id="order-json"><code>{
+  orderNo: "ORD-2026-0001",
+  customer: { id: ObjectId("..."), fullName: "Nihat Aliyev" },
+  items: [
+    { sku: "SAMS-S24-256", name: "Samsung Galaxy S24", category: "smartphones", price: 1399, quantity: 1 }
+  ],
+  totalAmount: 1399,
+  status: "PAID",
+  statusHistory: [
+    { status: "CREATED", at: ISODate("2026-05-21T10:00:00Z") },
+    { status: "PAID", at: ISODate("2026-05-21T10:05:00Z") }
+  ]
+}</code></pre></div>
+      </div>
+      <h3>İndekslər</h3><button class="copy" data-copy="indexes">Copy</button><pre id="indexes"><code>db.products.createIndex({ sku: 1 }, { unique: true })
+db.products.createIndex({ category: 1, price: 1 })
+db.products.createIndex({ tags: 1 })
+db.orders.createIndex({ "customer.id": 1, createdAt: -1 })
+db.orders.createIndex({ status: 1, createdAt: -1 })</code></pre>
+    </section>
+
+    <section id="cassandra">
+      <h2>5. Cassandra CQL və wide-column praktika</h2>
+      <p class="muted">Cassandra-da model “query-first” yanaşma ilə qurulur: JOIN və sərbəst filter əvəzinə konkret sorğu üçün partition key və clustering column seçilir.</p>
+      <button class="copy" data-copy="cql-code">Copy</button><pre id="cql-code"><code>CREATE KEYSPACE ecommerce_events
+WITH replication = {'class': 'NetworkTopologyStrategy', 'datacenter1': 3};
+
+USE ecommerce_events;
+
+CREATE TABLE orders_by_customer (
+  customer_id uuid,
+  order_date date,
+  order_id uuid,
+  status text,
+  total_amount decimal,
+  PRIMARY KEY ((customer_id), order_date, order_id)
+) WITH CLUSTERING ORDER BY (order_date DESC, order_id DESC);
+
+INSERT INTO orders_by_customer (customer_id, order_date, order_id, status, total_amount)
+VALUES (uuid(), '2026-05-21', uuid(), 'PAID', 1399.00);
+
+SELECT * FROM orders_by_customer
+WHERE customer_id = 11111111-1111-1111-1111-111111111111
+LIMIT 10;</code></pre>
+    </section>
+
+    <section id="redis">
+      <h2>6. Redis data structures</h2>
+      <p class="muted">Redis adətən “source of truth” yox, ultra-sürətli cache və real-time data layer kimi istifadə olunur.</p>
+      <table><thead><tr><th>Structure</th><th>E-commerce use case</th><th>Command nümunəsi</th></tr></thead><tbody>
+        <tr><td>String</td><td>Cache, session token, counter</td><td><code>SET product:123:views 1</code></td></tr>
+        <tr><td>List</td><td>Son baxılan məhsullar, queue</td><td><code>LPUSH recently:viewed:user:7 product:123</code></td></tr>
+        <tr><td>Set</td><td>Wishlist, unique tags</td><td><code>SADD wishlist:user:7 product:123</code></td></tr>
+        <tr><td>Hash</td><td>Cart item və ya user profile</td><td><code>HSET cart:user:7 sku SAMS-S24 qty 1</code></td></tr>
+      </tbody></table>
+      <button class="copy" data-copy="redis-code">Copy</button><pre id="redis-code"><code>SET product:123:cache '{"sku":"SAMS-S24-256","price":1399}' EX 300
+INCR product:123:views
+LPUSH recently:viewed:user:7 product:123
+SADD wishlist:user:7 product:123
+HSET cart:user:7 SAMS-S24-256 1
+HGETALL cart:user:7</code></pre>
+    </section>
+
+    <section id="demo">
+      <h2>7. Mini client-side demo: product document generator</h2>
+      <p class="muted">Formu doldur və MongoDB üçün nümunə product sənədi avtomatik yaransın. Bu demo serverə qoşulmur; təqdimat zamanı schema məntiqini göstərmək üçündür.</p>
+      <div class="demo">
+        <div class="card full">
+          <label>Məhsul adı</label><input id="pname" value="Lenovo ThinkPad E14" />
+          <label>Kateqoriya</label><select id="pcat"><option>laptops</option><option>smartphones</option><option>accessories</option></select>
+          <label>Qiymət</label><input id="pprice" type="number" value="1799" />
+          <label>Stok</label><input id="pstock" type="number" value="12" />
+          <button class="btn" onclick="generateDoc()">MongoDB document yarat</button>
+        </div>
+        <div class="result" id="docResult"></div>
+      </div>
+    </section>
+  </main>
+  <footer>
+    <b>NoSQL E-Commerce Practical Lab</b><br />Hazırlanıb: Big Data Texnologiyaları üzrə sərbəst iş üçün. Faylı internet olmadan brauzerdə açmaq mümkündür.
+  </footer>
+  <script>
+    document.querySelectorAll('.copy').forEach(btn=>{
+      btn.addEventListener('click',()=>{
+        const id=btn.getAttribute('data-copy');
+        const text=document.getElementById(id).innerText;
+        navigator.clipboard.writeText(text).then(()=>{btn.textContent='Copied'; setTimeout(()=>btn.textContent='Copy',1200)});
+      })
+    });
+    function generateDoc(){
+      const name=document.getElementById('pname').value;
+      const category=document.getElementById('pcat').value;
+      const price=Number(document.getElementById('pprice').value);
+      const stock=Number(document.getElementById('pstock').value);
+      const sku=name.toUpperCase().replace(/[^A-Z0-9]+/g,'-').replace(/^-|-$/g,'').slice(0,18)+'-'+Math.floor(Math.random()*900+100);
+      const doc={sku,name,category:{id:category,title:category.charAt(0).toUpperCase()+category.slice(1)},price,stock,tags:[category,'ecommerce'],createdAt:'new Date()'};
+      document.getElementById('docResult').textContent='db.products.insertOne('+JSON.stringify(doc,null,2).replace('"new Date()"','new Date()')+')';
+    }
+    generateDoc();
+  </script>
+</body>
+</html>
